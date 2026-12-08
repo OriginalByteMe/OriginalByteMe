@@ -7,7 +7,7 @@ interface WebMcpTool {
   name: string
   description: string
   inputSchema: Record<string, unknown>
-  execute: (input: Record<string, unknown>) => Promise<unknown>
+  execute: (input: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<unknown>
 }
 
 interface ModelContext {
@@ -19,7 +19,8 @@ const SECTIONS = ['bio', 'careerTimeline', 'skills', 'operatingSystems', 'projec
 
 export default function WebMcpTools({ corpus }: { corpus: Corpus }) {
   useEffect(() => {
-    const modelContext = (navigator as Navigator & { modelContext?: ModelContext }).modelContext
+    type WithModelContext = { modelContext?: ModelContext }
+    const modelContext = (document as Document & WithModelContext).modelContext ?? (navigator as Navigator & WithModelContext).modelContext
     if (!modelContext) return
     const controller = new AbortController()
     const tools: WebMcpTool[] = [
@@ -75,11 +76,12 @@ export default function WebMcpTools({ corpus }: { corpus: Corpus }) {
           properties: { question: { type: 'string', description: 'Question for Noah', minLength: 1 } },
           required: ['question'],
         },
-        execute: async ({ question }) => {
+        execute: async ({ question }, { signal } = {}) => {
           const response = await fetch('/api/generate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ question }),
+            signal,
           })
           if (!response.ok) return { error: (await response.json().catch(() => null)) ?? `Request failed (${response.status})` }
           const events = (await response.text()).split('\n').filter(Boolean).map((line) => JSON.parse(line))
@@ -91,6 +93,7 @@ export default function WebMcpTools({ corpus }: { corpus: Corpus }) {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ publicationToken: terminal.publicationToken }),
+              signal,
             })
             if (!published.ok) return { error: `Publication failed (${published.status})` }
             story = (await published.json()).story
