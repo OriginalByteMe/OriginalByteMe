@@ -1,0 +1,32 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "noahrijkaard.com Spotify API",
+    "version": "1.0.0",
+    "description": "Read-only endpoints exposing what Noah is listening to on Spotify."
+  },
+  "servers": [{ "url": "https://noahrijkaard.com" }],
+  "paths": {
+    "/api/spotify/now-playing": {
+      "get": {
+        "summary": "Currently playing track",
+        "responses": { "200": { "description": "Current track, or an empty payload when nothing is playing" } }
+      }
+    },
+    "/api/spotify/recently-played": {
+      "get": {
+        "summary": "Recently played tracks",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 5 } }
+        ],
+        "responses": { "200": { "description": "Recently played tracks" } }
+      }
+    },
+    "/api/spotify/top-tracks": {
+      "get": {
+        "summary": "Top tracks",
+        "responses": { "200": { "description": "Top tracks" } }
+      }
+    }
+  }
+}
