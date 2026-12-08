@@ -4,6 +4,8 @@ import { ThemeProvider } from '../components/ThemeProvider'
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import StoreProvider from '@/app/StoreProvider'
+import WebMcpTools from '@/components/WebMcpTools'
+import { corpus } from '@/lib/corpus'
 
 
 const inter = Inter({ subsets: ['latin'] })
@@ -64,6 +66,7 @@ export default function RootLayout({
               {children}
               <SpeedInsights />
               <Analytics />
+              <WebMcpTools corpus={corpus} />
             </div>
           </StoreProvider>
         </ThemeProvider>
