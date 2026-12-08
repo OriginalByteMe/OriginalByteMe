@@ -1,0 +1,35 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Noah Rijkaard Portfolio",
+  "version": "1.0.0",
+  "description": "Portfolio of Noah Rijkaard, software engineer. Answers questions about Noah's career, projects, skills and contact details.",
+  "url": "https://noahrijkaard.com/api/generate",
+  "preferredTransport": "HTTP+JSON",
+  "supportedInterfaces": [
+    {
+      "url": "https://noahrijkaard.com/api/generate",
+      "protocolBinding": "HTTP+JSON",
+      "transport": "HTTP+JSON"
+    }
+  ],
+  "provider": {
+    "organization": "Noah Rijkaard",
+    "url": "https://noahrijkaard.com"
+  },
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["application/x-ndjson"],
+  "skills": [
+    {
+      "id": "portfolio-story",
+      "name": "Portfolio story",
+      "description": "Takes a question about Noah and streams back a generated portfolio page answering it, built only from his own notes on his career, projects and skills.",
+      "tags": ["portfolio", "career", "projects", "skills"],
+      "examples": ["What has Noah worked on?", "Which languages does Noah use?"]
+    }
+  ]
+}
