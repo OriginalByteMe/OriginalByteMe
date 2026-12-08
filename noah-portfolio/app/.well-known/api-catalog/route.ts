@@ -21,6 +21,7 @@ export function GET() {
   return new Response(JSON.stringify(catalog), {
     headers: {
       "Content-Type": 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+      Link: `<${origin}/.well-known/api-catalog>; rel="api-catalog"`,
     },
   });
 }
