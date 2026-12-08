@@ -8,6 +8,25 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./content/about-me/**/*"],
   },
+  async headers() {
+    return [
+      {
+        source: "/",
+        headers: [
+          { key: "Link", value: '</.well-known/api-catalog>; rel="api-catalog"' },
+        ],
+      },
+      {
+        source: "/.well-known/api-catalog",
+        headers: [
+          {
+            key: "Content-Type",
+            value: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+          },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
