@@ -77,37 +77,90 @@ function face(expression: string) {
   });
 }
 
-const coral = '#ff5838', skin = '#ee8d45', hair = '#402820', ink = '#252030', gold = '#ffbb26';
+const coral = '#ff5838', skin = '#ee8d45', hair = '#35201a', gold = '#ffbb26';
+
+function profile(points: [number, number][]) {
+  return new T.LatheGeometry(points.map(([r, y]) => new T.Vector2(r, y)), 48, -Math.PI);
+}
+
+function leaf(ctx: CanvasRenderingContext2D) {
+  for (let j = -2; j <= 2; j++) {
+    ctx.beginPath();
+    ctx.ellipse(j * 4, -11 + Math.abs(j) * 8, 4, 14, j * .54, 0, 7);
+    ctx.fill();
+  }
+}
+
+function afro(head: T.Group) {
+  const shape = new T.SphereGeometry(1, 160, 100);
+  const points = shape.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i), y = points.getY(i), z = points.getZ(i);
+    const angle = Math.atan2(x, y);
+    const curl = Math.sqrt(.51 + .5 * Math.cos(15 * angle + .4));
+    const edge = (curl - .5) * 7 * (1 - z * z) ** 3;
+    const fringe = 7 - 81 * x * x - 4 * Math.cos(15 * x);
+    const front = T.MathUtils.smoothstep(y * 100 - fringe, -11, 16) * Math.max(0, z);
+    points.setXYZ(i, x * (109 + edge), y * (99 + edge), z * 79 + 36 * front);
+  }
+  return mesh(head, shape, hair, 0, 33, -53);
+}
+
+export function flowingArm(arm: T.Group) {
+  const shape = new T.CapsuleGeometry(14, 70, 8, 24, 30).translate(0, -56, 0);
+  mesh(arm, shape, skin, 0, 0, 0);
+  const { position, normal } = shape.attributes;
+  const rest = position.clone(), normals = normal.clone();
+  const point = new T.Vector3(), axis = new T.Vector3(), rotation = new T.Quaternion();
+  const center = new T.Vector3();
+  return (out: number, forward: number) => {
+    const angle = Math.hypot(out, forward);
+    const start = 24, end = 78;
+    const radius = (end - start) / Math.max(angle, .0001);
+    axis.set(-forward, 0, out).normalize();
+    let row = 0;
+    for (let i = 0; i < rest.count; i++) {
+      const distance = -rest.getY(i);
+      if (distance <= start) continue;
+      if (distance !== row) {
+        row = distance;
+        const arc = (Math.min(distance, end) - start) / radius;
+        rotation.setFromAxisAngle(axis, arc);
+        center.set(axis.z, 0, -axis.x).multiplyScalar(radius * (1 - Math.cos(arc)));
+        center.y = -start - radius * Math.sin(arc);
+      }
+      const width = 1 + .1 * T.MathUtils.smoothstep(distance, 69, 92);
+      point.set(rest.getX(i) * width, Math.min(0, end - distance), rest.getZ(i) * width);
+      point.applyQuaternion(rotation).add(center);
+      position.setXYZ(i, point.x, point.y, point.z);
+      point.fromBufferAttribute(normals, i).applyQuaternion(rotation);
+      normal.setXYZ(i, point.x, point.y, point.z);
+    }
+    position.needsUpdate = normal.needsUpdate = true;
+  };
+}
 
 export function character(root: T.Group) {
   const body = group(root, 0, 94);
   const head = group(body, 0, 158, 4);
-  const fro = group(head, 0, 35, -47);
-  const curls = [7.5, 3.5].map(depth => {
-    const shape = new T.SphereGeometry(1, 192, 128);
-    const points = shape.attributes.position;
-    for (let i = 0; i < points.count; i++) {
-      const x = points.getX(i), y = points.getY(i), z = points.getZ(i);
-      const angle = Math.atan2(x, y);
-      const curl = Math.abs(Math.cos(8 * angle + .35));
-      const ripple = depth * (1 - z*z) * (Math.sqrt(curl) - .5 + .15 * Math.sin(9 * angle));
-      points.setXYZ(i, x * (104 + ripple), y * (97 + ripple), z * (74 + ripple * .4));
-    }
-    shape.computeVertexNormals();
-    return mesh(fro, shape, hair, 0, 0, 0);
-  });
+  const fro = afro(head);
   for (const side of [-1, 1]) {
-    ball(head, skin, side * 58, -18, 19, 11, 12, 9);
-    ball(head, '#df763c', side * 60, -19, 26, 5, 7, 3);
-    ball(head, hair, side * 60, 23, 12, 15, 35, 24).rotation.z = side * .24;
-    ball(head, hair, side * 44, 54, 19, 31, 26, 28);
-    ball(head, '#37201a', side * 9, -55, 31, 12, 10, 8).rotation.z = -side * .6;
+    ball(head, skin, side * 58, -18, 13, 11, 12, 9);
   }
-  ball(head, hair, 0, 68, 25, 43, 33, 31);
   ball(head, skin, 0, 6, 0, 62, 66, 53);
-  ball(head, '#36201a', 0, -58, 29, 13, 15, 9);
-  ball(head, '#36201a', 0, -47, 38, 5, 6, 4);
-  const expressions = ['smile','wink','happy','blink'].map(face);
+  const beard = new T.Shape();
+  beard.moveTo(-19, 5);
+  beard.bezierCurveTo(-5, -1, -7, 9, 0, 9);
+  beard.bezierCurveTo(7, 9, 5, -1, 19, 5);
+  beard.bezierCurveTo(18, -7, 10, -10, 0, -12);
+  beard.bezierCurveTo(-10, -10, -18, -7, -19, 5);
+  const tuft = new T.ExtrudeGeometry(beard, { depth: 7, bevelSize: 1.5, bevelThickness: 2 });
+  const chin = tuft.attributes.position;
+  for (let i = 0; i < chin.count; i++) {
+    chin.setZ(i, chin.getZ(i) + chin.getY(i) * .94 - chin.getX(i) ** 2 * .013);
+  }
+  at(head, new T.Mesh(tuft, new T.MeshBasicMaterial({ color: '#34211b' })), 0, -56, 19);
+  const expressions = ['smile', 'wink', 'happy', 'blink'].map(face);
   const features = mesh(head, new T.SphereGeometry(1, 64, 56, .32, Math.PI - .64, .36, Math.PI - .72), '#fff', 0, 6, 0);
   features.scale.set(62.6, 66.6, 53.6);
   features.material.transparent = true;
@@ -115,48 +168,73 @@ export function character(root: T.Group) {
   features.material.map = expressions[0];
 
   ball(body, skin, 0, 91, 0, 18, 27, 18);
-  const shirt = mesh(body, new T.CylinderGeometry(33, 43, 92, 48), 'white', 0, 45, 0);
+  const shirt = at(body, new T.Mesh(profile([[0,0],[40,0],[43,2],[43,7],[42,24],[40,43],
+    [38,61],[36,75],[32,84],[26,90],[17,93],[0,93]]), new T.MeshBasicMaterial()));
   shirt.scale.z = .76;
+  const { position, uv } = shirt.geometry.attributes;
+  for (let i = 0; i < position.count; i++) uv.setY(i, position.getY(i) / 93);
   shirt.material.map = paint(ctx => {
     ctx.fillStyle = coral;
     ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = '#ffad86';
+    ctx.fillStyle = '#ffab83';
     for (let i = 0; i < 18; i++) {
       ctx.save();
-      ctx.translate(16 + i % 6 * 42 + Math.floor(i / 6) % 2 * 13, 36 + Math.floor(i / 6) * 87 + 14 * Math.sin(7 * i));
-      ctx.scale(.93, 1.32);
+      ctx.translate(17 + i % 6 * 42 + Math.floor(i / 6) % 2 * 10, 56 + Math.floor(i / 6) * 80 + 10 * Math.sin(7 * i));
+      ctx.scale(.82, 1.15);
       ctx.rotate(i * 2);
-      for (let j = -2; j <= 2; j++) {
-        ctx.beginPath();
-        ctx.ellipse(j * 4, -11 + Math.abs(j) * 8, 4, 14, j * .54, 0, 7);
-        ctx.fill();
-      }
+      leaf(ctx);
       ctx.restore();
     }
+    ctx.fillStyle = '#e44629';
+    ctx.fillRect(127, 42, 2, 214);
+    ctx.fillStyle = '#ffb97c';
+    for (const y of [85, 147, 209]) {
+      ctx.beginPath();
+      ctx.ellipse(128, y, 2.4, 6, 0, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ec8942';
+    ctx.fill(new Path2D('M110 0L128 52L146 0Z'));
+    ctx.fillStyle = '#ff8157';
+    ctx.fill(new Path2D('M97 39L108 0L127 56L112 38L102 54ZM159 39L148 0L129 56L144 38L154 54Z'));
   });
-  block(body, '#d13e23', 0, 36, 30, 2, 72, 2).rotation.x = -.08;
-  for (let i = 0; i < 3; i++) ball(body, '#ffb97c', 0, 12 + i * 23, 34 - i * 2, 2.3);
+  const sleevePrint = paint(ctx => {
+    ctx.fillStyle = coral;
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#ffab83';
+    ctx.translate(128, 146);
+    ctx.scale(1.03, 1.2);
+    leaf(ctx);
+  });
+  const shoePrint = paint(ctx => {
+    ctx.fillStyle = '#252333';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#fff8e8';
+    ctx.fillRect(0, 160, 256, 96);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#fff8e8';
+    for (const y of [47, 71]) {
+      ctx.beginPath();
+      ctx.moveTo(106, y);
+      ctx.quadraticCurveTo(128, y - 11, 150, y);
+      ctx.stroke();
+    }
+  });
+  const sneaker = profile([[0,-12],[16,-12],[20,-11],[21,-9],[21,-6],[20,-3],[20,0],
+    [19,4],[17,8],[14,11],[10,13],[5,14],[0,15]]);
   const limbs = [-1, 1].map(side => {
-    block(body, '#ff7752', side * 13, 82, 23, 16, 29, 6).rotation.z = -side * .67;
-    const arm = group(body, side * 33, 74);
-    ball(arm, coral, 0, -8, 0, 18, 24, 18);
-    mesh(arm, new T.CylinderGeometry(16, 21, 36, 32), coral, 0, -16, 0);
-    for (let i = -2; i <= 2; i++) ball(arm, '#ffab87', i * 4, -14 - Math.abs(i) * 3, 18, 2.9, 7, 2).rotation.z = -i * .59;
-    ball(arm, skin, 0, -36, 0, 13, 25, 13);
-    const elbow = group(arm, 0, -49, 0);
-    ball(elbow, skin, 0, -18, 0, 13.5, 32, 13.5);
-    const hand = group(elbow, 0, -40);
-    ball(hand, skin, 0, -3, 0, 15, 18, 14);
-    ball(hand, skin, -side * 11, -1, 6, 6, 10, 7);
+    const arm = group(body, side * 31, 73);
+    const sleeve = profile([[0,-35],[19,-35],[21,-34],[21,-30],[20,-10],[18,2],[15,9],[9,14],[0,16]]);
+    at(arm, new T.Mesh(sleeve, new T.MeshBasicMaterial({ map: sleevePrint })));
     const leg = group(root, side * 19, 96);
     leg.rotation.z = side * .082;
-    mesh(leg, new T.CylinderGeometry(19, 16, 83, 32), gold, 0, -37, 0);
-    const shoe = group(leg, 0, -84, 7);
-    shoe.rotation.y = side * .24;
-    block(shoe, '#fff4dc', 0, -7, 0, 42, 9, 61, 5);
-    block(shoe, ink, 0, 2, 0, 41, 22, 60, 11);
-    for (let i = 0; i < 2; i++) block(shoe, 'white', 0, 14 - i * 2, 16 + i * 8, 20, 2.5, 2.5);
-    return { arm, elbow, hand, leg, side };
+    mesh(leg, profile([[0,-80],[14,-80],[16,-78],[19,3],[0,3]]), gold, 0, 0, 0);
+    const shoe = mesh(leg, sneaker, 'white', 0, -84, 7);
+    shoe.rotation.set(0, side * .33, -leg.rotation.z);
+    shoe.scale.z = 1.5;
+    shoe.material.map = shoePrint;
+    return { arm, bend: flowingArm(arm), leg, side };
   });
   const rays = group(head, -92, 98, 20);
   for (let i = 0; i < 3; i++) {
@@ -165,5 +243,5 @@ export function character(root: T.Group) {
     const mark = mesh(pivot, new T.CylinderGeometry(7, 3, i === 2 ? 26 : 34, 8), '#ff9c00', 0, 29, 0);
     mark.material.emissive.set('#ec6200');
   }
-  return { head, body, fro, curls, expressions, features, rays, limbs };
+  return { head, body, fro, expressions, features, rays, limbs };
 }

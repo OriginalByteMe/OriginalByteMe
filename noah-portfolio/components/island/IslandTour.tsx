@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Box, Github, Linkedin, Mail, MessageCircle, Mouse, Pause, Pencil, Play } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, MessageCircle, Mouse, Pause, Play } from 'lucide-react';
 import type { Contact, Project } from '@/lib/corpus/types';
 import type { Island } from './scene';
 import '@fontsource-variable/fredoka';
@@ -41,7 +41,6 @@ export default function IslandTour({ projects, contact }: { projects: Project[];
   const host = useRef<HTMLDivElement>(null);
   const island = useRef<Island | null>(null);
   const [stop, setStop] = useState(0);
-  const [clay, setClay] = useState(false);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
   const [visited, setVisited] = useState(false);
@@ -87,8 +86,8 @@ export default function IslandTour({ projects, contact }: { projects: Project[];
   }, [visited]);
 
   useEffect(() => {
-    island.current?.pose(stop, clay, paused);
-  }, [stop, clay, paused, ready]);
+    island.current?.pose(stop, paused);
+  }, [stop, paused, ready]);
 
   function go(index: number) {
     const { top, height } = track.current!.getBoundingClientRect();
@@ -131,12 +130,13 @@ export default function IslandTour({ projects, contact }: { projects: Project[];
         </div>
         <div className="tour-art">
           <div ref={host} hidden={!ready} />
-          {ready ? <button aria-label="Wave at Noah" onClick={() => island.current?.wave()} disabled={paused || clay}/> :
+          {ready ? <button aria-label="Wave at Noah" onClick={() => island.current?.wave()} disabled={paused}/> :
             <svg viewBox="-30 -20 160 230" role="img" aria-label="Noah waving">
               <ellipse cx="50" cy="179" rx="60" ry="7" fill="#669897" opacity=".25"/>
               <path d="M38 125l-3 49m28-49 3 49" stroke="#efad25" strokeWidth="17"/>
-              <path d="M44 175H23m35 0h20" stroke="#232232" strokeWidth="12"/>
-              <path d="M26 101L16 137M76 98l15 9 17-24" fill="none" stroke="#ed944e" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M22 177H44M56 177H78" stroke="#fff8e8" strokeWidth="6" strokeLinecap="round"/>
+              <path d="M19 176Q18 164 34 164Q47 164 47 176ZM53 176Q53 164 66 164Q82 164 81 176Z" fill="#232232"/>
+              <path d="M26 101Q22 121 16 137M76 98Q98 111 108 83" fill="none" stroke="#ed944e" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M26 132L29 112L14 106Q22 80 50 81Q76 78 86 99L71 110L73 132Z" fill="#ff6038"/>
               <Afro/>
             </svg>}
@@ -149,13 +149,9 @@ export default function IslandTour({ projects, contact }: { projects: Project[];
           <a href={'mailto:' + contact.email} aria-label="Email"><Mail/></a>
         </div>
         <button className="tour-scroll" onClick={() => go(stop + 1)}><Mouse size={21}/>{stop === 3 ? 'Full profile' : 'Scroll to explore'}<ArrowDown size={16}/></button>
-        {ready && <div className="tour-tools">
-          <div>
-            <button aria-pressed={!clay} onClick={() => setClay(false)}><Pencil/> Sketch</button>
-            <button aria-pressed={clay} onClick={() => setClay(true)}><Box/> Clay</button>
-          </div>
-          <button aria-label={paused ? 'Play animation' : 'Pause animation'} onClick={() => setPaused(!paused)}>{paused ? <Play/> : <Pause/>}</button>
-        </div>}
+        {ready && <button className="tour-pause" aria-label={paused ? 'Play animation' : 'Pause animation'} onClick={() => setPaused(!paused)}>
+          {paused ? <Play/> : <Pause/>}
+        </button>}
       </div>
     </div>
   </section>;

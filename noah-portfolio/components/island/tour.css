@@ -58,18 +58,12 @@
 .tour-art button { position: absolute; inset: 9% 30% 21%; border-radius: 45%; }
 .tour-art button:disabled { cursor: default; }
 .site-top-chrome:focus-within { z-index: 71; }
-.tour-socials, .tour-tools, .tour-tools div { display: flex; align-items: center; gap: 8px; }
+.tour-socials { display: flex; align-items: center; gap: 8px; }
 .tour-socials a { width: 44px; }
 .tour-socials svg { width: 23px; stroke-width: 2.1; }
 .tour-scroll { font-size: 14px; font-weight: 600; }
-.tour-tools { justify-self: end; font-size: 14px; font-weight: 600; }
-.tour-tools div, .tour-tools > button { border-radius: 32px; background: #ffffffa6; border: 1px solid #15243924; }
-.tour-tools div { padding: 4px; gap: 0; }
-.tour-tools div button { min-height: 36px; padding: 0 14px; border-radius: inherit; }
-.tour-tools svg { width: 16px; height: 16px; }
-.tour-tools > button { width: 46px; height: 46px; }
-.tour-tools > button svg { fill: currentColor; }
-.tour-tools [aria-pressed=true] { color: white; background: #17263c; }
+.tour-pause { justify-self: end; width: 46px; height: 46px; border-radius: 50%; background: #ffffffa6; border: 1px solid #15243924; }
+.tour-pause svg { width: 16px; height: 16px; fill: currentColor; }
 @media (hover:hover) and (pointer:fine) {
   .tour-action:hover { transform: translateY(-3px); }
   .tour-ask:hover { background: white; }
@@ -103,13 +97,10 @@
   .tour-foot { grid-template-columns: 1fr auto; }
   .tour-scroll { font-size: 12px; justify-self: start; }
   .tour-scroll svg:first-child { display: none; }
-  .tour-tools { font-size: 12px; gap: 4px; }
-  .tour-tools div button { padding-inline: 9px; }
-  .tour-tools > button { width: 44px; }
   .tour-art > div { width: 110%; left: -5%; }
 }
 @media (max-width: 365px) {
-  .tour-ask svg, .tour-tools div svg { display: none; }
+  .tour-ask svg { display: none; }
 }
 
 @media (max-height: 710px) and (orientation: portrait) {

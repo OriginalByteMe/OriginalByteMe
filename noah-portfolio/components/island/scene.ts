@@ -113,17 +113,17 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
   const camera = new T.OrthographicCamera(-300, 300, 300, -300, 1, 2000);
   camera.position.set(0, 380, 1000);
   camera.lookAt(0, 155, 0);
-  const sun = at(scene, new T.DirectionalLight(0xfff5de), -4, 7, 5);
-  const sky = at(scene, new T.HemisphereLight(0xfffbef, 0xffdbc9));
+  at(scene, new T.DirectionalLight(0xfff5de, 1.35), -4, 7, 5);
+  at(scene, new T.HemisphereLight(0xfffbef, 0xffdbc9, 2.45));
   at(scene, new T.DirectionalLight(0xffeccd, 1.6), 3, 3, -5);
   const root = group(scene);
   garden(root);
   const { sign, desk, printer, nozzle, post, letter } = exhibits(root);
   const figure = group(root);
-  const { head, body, fro, curls, expressions, features, rays, limbs } = character(figure);
+  const { head, body, fro, expressions, features, rays, limbs } = character(figure);
   let frame = 0, last = 0, t = 0, beat = .32, turn = 1;
   let wave = 1, typing = 0, cheer = 0, mailing = 0;
-  let stop = 0, clay = false, paused = false, visible = false;
+  let stop = 0, paused = false, visible = false;
   let pointer = 0, look = 0;
   const smooth = T.MathUtils.smoothstep;
 
@@ -132,26 +132,25 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
     if (!visible) return;
     const dt = last && !paused ? Math.min(.08, (now - last) / 1000) : 0;
     last = now;
-    t += dt * (clay ? .55 : 1);
+    t += dt;
     beat += dt;
     turn += dt;
     const hello = beat % 8;
     const ease = (from: number, to: number) => paused || !t ? to : T.MathUtils.damp(from, to, 10, dt);
     const greeting = stop === 0 || beat < 2.6;
-    const swing = clay ? .15 : 1;
-    wave = ease(wave, greeting && !clay ? 1 - smooth(hello, 2.1, 2.6) : 0);
+    wave = ease(wave, greeting ? 1 - smooth(hello, 2.1, 2.6) : 0);
     typing = ease(typing, stop === 1 && !greeting ? 1 : 0);
-    cheer = ease(cheer, stop === 2 && !clay && !greeting ? 1 : 0);
+    cheer = ease(cheer, stop === 2 && !greeting ? 1 : 0);
     mailing = ease(mailing, stop === 3 ? 1 : 0);
-    const wink = greeting && !clay && hello > .52 && hello < 1.18;
+    const wink = greeting && hello > .52 && hello < 1.18;
     const bounce = Math.sin(Math.PI * Math.min(1, turn * 1.45)) ** 2;
     const lift = smooth(turn, 0, .4);
     desk.scale.y = printer.scale.y = post.scale.y = .02 + .98 * lift;
-    const flight = clay ? 0 : smooth(beat % 5, 1.1, 2.25);
+    const flight = smooth(beat % 5, 1.1, 2.25);
     const arc = Math.sin(flight * Math.PI);
     letter.position.set(-101 + 245 * flight, 128 + 287 * arc + 3 * Math.sin(t * 2), 70 - 67 * flight);
     letter.rotation.z = .23 - flight * .23 - .35 * Math.sin(flight * 6.28);
-    const appear = clay ? 1 : smooth(beat % 5, 0, .32);
+    const appear = smooth(beat % 5, 0, .32);
     letter.scale.setScalar(.01 + appear * (1 - smooth(flight, .82, 1)));
     letter.visible = stop === 3 && flight < 1;
     look = ease(look, pointer);
@@ -159,7 +158,7 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
     figure.rotation.y = -.12 + cheer * .28 - typing * .5 + bounce * .22;
     figure.position.y = bounce * 15;
     body.rotation.z = wave * -.07 + .012 * Math.sin(t * 2.6);
-    body.position.y = 94 + Math.sin(t * 2.6) * (clay ? .7 : 2);
+    body.position.y = 94 + Math.sin(t * 2.6) * 2;
     head.rotation.set(
       -.19 + typing * .34 + .04 * Math.sin(t * 3) - mailing * arc * .24,
       .05 + look * .18 + mailing * (flight - .45) * .58,
@@ -167,18 +166,18 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
     );
     fro.rotation.z = .018 * Math.sin(t * 3 - .6);
     features.material.map = expressions[wink ? 1 : cheer > .5 ? 2 : t % 3.7 > 3.55 ? 3 : 0];
-    rays.visible = !clay && ((stop === 0 && hello < 2.7) || cheer > .5 || wink);
+    rays.visible = (stop === 0 && hello < 2.7) || cheer > .5 || wink;
     rays.children.forEach((ray, i) => {
       const cue = cheer > .5 ? 1 : smooth(hello - i * .065, 0, .24) * (1 - smooth(hello, 2.24, 2.7));
       const pop = wink ? .29 * Math.sin((hello - .52) * 4.7 - i * .35) : 0;
       ray.scale.setScalar(.01 + cue * (1 + .06 * Math.sin(t * 4 - i) + pop));
     });
-    for (const { arm, hand, elbow, side, leg } of limbs) {
+    for (const { arm, bend, side, leg } of limbs) {
       const up = cheer * .95 + (side === 1 ? wave : mailing * arc * .65);
-      const tap = Math.sin(t * 13 + side * 1.6) * swing;
-      arm.rotation.set(-.16 - typing * .42, 0, side * (.31 + up - typing * .48 + (side === -1 ? mailing * .61 : 0)));
-      elbow.rotation.set(-.15 + typing * (-.62 + .12 * tap), 0, side * up * (1.24 + .26 * Math.sin(t * 10)));
-      hand.rotation.z = up * .34 * Math.sin(t * 10 - .7);
+      const tap = Math.sin(t * 13 + side * 1.6);
+      const sweep = side === 1 ? wave * (.19 + .1 * Math.sin(t * 9)) : mailing * .61;
+      arm.rotation.set(-.16 - typing * .42, 0, side * (.31 + up + sweep - typing * .48));
+      bend(side * up * (1.33 + .4 * Math.sin(t * 9 - .6)), .15 + typing * (.62 - .12 * tap));
       leg.rotation.x = side * bounce * .55;
     }
     nozzle.position.x = Math.sin(t * 3) * 18;
@@ -213,25 +212,21 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
   resize.observe(host);
   observer.observe(host);
   return {
-    pose(index: number, quiet: boolean, still: boolean) {
+    pose(index: number, still: boolean) {
       if (stop !== index) {
         turn = 0;
         beat = index === 0 ? 0 : 5;
       }
       stop = index;
-      clay = quiet;
       paused = still;
       sign.visible = stop < 2;
       desk.visible = stop === 1;
       printer.visible = stop === 2;
       post.visible = stop === 3;
-      sun.intensity = clay ? 2.5 : 1.35;
-      sky.intensity = clay ? 1.55 : 2.45;
-      curls[0].visible = !clay;
-      curls[1].visible = clay;
-      if (still || quiet) turn = 1;
-      if (still) beat = stop === 0 ? .84 : 5.5;
-      if (quiet) wave = 0;
+      if (still) {
+        turn = 1;
+        beat = stop === 0 ? .84 : 5.5;
+      }
       render(performance.now());
     },
     wave() { beat = .12; },
