@@ -75,6 +75,7 @@ async function stubGeneration(page: Page, story: PublicStory, question: string) 
 }
 
 async function askFromHome(page: Page, question: string) {
+  await page.getByRole("button", { name: "Ask me anything" }).click();
   await page.getByRole("textbox", { name: /ask a question/i }).fill(question);
   await page.getByRole("button", { name: /send question/i }).click();
 }
