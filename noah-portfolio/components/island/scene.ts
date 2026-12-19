@@ -120,7 +120,7 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
   garden(root);
   const { sign, desk, printer, nozzle, post, letter } = exhibits(root);
   const figure = group(root);
-  const { head, body, fro, expressions, features, rays, limbs } = character(figure);
+  const { head, body, fro, express, rays, limbs } = character(figure);
   let frame = 0, last = 0, t = 0, beat = .32, turn = 1;
   let wave = 1, typing = 0, cheer = 0, mailing = 0;
   let stop = 0, paused = false, visible = false;
@@ -158,14 +158,16 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
     figure.rotation.y = -.12 + cheer * .28 - typing * .5 + bounce * .22;
     figure.position.y = bounce * 15;
     body.rotation.z = wave * -.07 + .012 * Math.sin(t * 2.6);
-    body.position.y = 94 + Math.sin(t * 2.6) * 2;
+    body.position.y = 104 + Math.sin(t * 2.6) * 2;
     head.rotation.set(
       -.19 + typing * .34 + .04 * Math.sin(t * 3) - mailing * arc * .24,
       .05 + look * .18 + mailing * (flight - .45) * .58,
       -.04 - wave * .12 + .035 * Math.sin(t * 2),
     );
     fro.rotation.z = .018 * Math.sin(t * 3 - .6);
-    features.material.map = expressions[wink ? 1 : cheer > .5 ? 2 : t % 3.7 > 3.55 ? 3 : 0];
+    const grin = smooth(hello, .32, .68) * (1 - smooth(hello, 1.06, 1.5));
+    const eyes = wink ? 'wink' : cheer > .5 ? 'happy' : t % 3.7 > 3.55 ? 'blink' : 'open';
+    express(eyes, Math.max(wave * (.74 + .26 * grin), cheer, mailing * arc));
     rays.visible = (stop === 0 && hello < 2.7) || cheer > .5 || wink;
     rays.children.forEach((ray, i) => {
       const cue = cheer > .5 ? 1 : smooth(hello - i * .065, 0, .24) * (1 - smooth(hello, 2.24, 2.7));
@@ -176,7 +178,7 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
       const up = cheer * .95 + (side === 1 ? wave : mailing * arc * .65);
       const tap = Math.sin(t * 13 + side * 1.6);
       const sweep = side === 1 ? wave * (.19 + .1 * Math.sin(t * 9)) : mailing * .61;
-      arm.rotation.set(-.16 - typing * .42, 0, side * (.31 + up + sweep - typing * .48));
+      arm.rotation.set(-.16 - typing * .42, 0, side * (.36 + up + sweep - typing * .48));
       bend(side * up * (1.33 + .4 * Math.sin(t * 9 - .6)), .15 + typing * (.62 - .12 * tap));
       leg.rotation.x = side * bounce * .55;
     }
@@ -244,7 +246,6 @@ export function createIsland(host: HTMLDivElement, lost: () => void) {
           item.material.dispose();
         }
       });
-      expressions.forEach(texture => texture.dispose());
       renderer.dispose();
       canvas.remove();
     },
