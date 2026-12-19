@@ -34,7 +34,7 @@ function Illustration() {
 }
 
 const navigation = { Home: 0, Work: 1, About: 2, Contact: 4 };
-const next = ['Explore my work', 'Head downstairs', 'Visit my home lab', 'Take the tube up'];
+const next = ['Explore my work', 'Head downstairs', 'Enter server aisle', 'Take the tube up'];
 
 export default function StudioTour({ jobs, projects, contact }: { jobs: Job[]; projects: Project[]; contact: Contact }) {
   const { mode } = useAskMe();
@@ -46,9 +46,12 @@ export default function StudioTour({ jobs, projects, contact }: { jobs: Job[]; p
   const [{ room, topic, manual }, setTour] = useState({ room: 0, topic: -1, manual: false });
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
+  const [entered, setEntered] = useState(0);
+  const view = ready && !paused ? entered : room;
   const { exhibits } = stops[room];
   const current = exhibits[topic];
-  const job = room === 1 && current ? jobs.find(j => j.company.startsWith(current.name)) : null;
+  const company = room === 1 ? current : stops[1].exhibits[1];
+  const job = view === 1 ? jobs.find(j => j.company.startsWith(company.name)) : null;
   const home = mode === 'home';
 
   useEffect(() => {
@@ -83,7 +86,7 @@ export default function StudioTour({ jobs, projects, contact }: { jobs: Job[]; p
         studio.current?.dispose();
         studio.current = null;
         setReady(false);
-      });
+      }, setEntered);
       setReady(true);
     }).catch(error => console.warn('Showing the illustrated tour', error));
     return () => {
@@ -129,7 +132,7 @@ export default function StudioTour({ jobs, projects, contact }: { jobs: Job[]; p
   if (!home) return <PortfolioCanvas />;
 
   return <main ref={track} className="tour-track" style={{ height: `calc(${stops.length} * var(--page))` }}>
-    <section className="tour" data-room={room} data-still={paused} aria-label="Portfolio tour">
+    <section className="tour" data-room={view} data-still={paused} aria-label="Portfolio tour">
       <header>
         <button className="tour-brand" onClick={() => go(0)}><svg viewBox="0 0 100 90" aria-hidden><Afro /></svg>Noah Rijkaard</button>
         <nav aria-label="Portfolio">
@@ -138,25 +141,26 @@ export default function StudioTour({ jobs, projects, contact }: { jobs: Job[]; p
         <button className="tour-ask" onClick={() => setPanel('Ask me anything')}><MessageCircle size={20}/>Ask me anything</button>
       </header>
       <div className="tour-main">
-        <div className="tour-copy" key={room}>
-          {room === 0 && <>
+        <div className="tour-copy" key={view} inert={room !== view}>
+          {view === 0 && <>
             <h1>Hi, I’m <br/><span>Noah!<svg viewBox="0 0 320 31" aria-hidden><path fill="#ffb51b" d="M3 24Q79-10 291 7Q338 15 300 19Q146 10 14 30Q-1 31 3 24"/><path fill="#ffb51b" d="M57 28Q174 11 259 22Q282 26 271 29Q199 20 57 28"/></svg></span></h1>
             <p>I’m a full-stack developer based in Kuala Lumpur, Malaysia.</p>
           </>}
-          {room === 1 && <>
+          {view === 1 && <>
             <h1>My <span>work</span></h1>
-            <div className="companies">{exhibits.map(({name}, i) => <button key={name} {...controls(i)}>{name}</button>)}</div>
+            <div className="companies">{stops[1].exhibits.map(({name}, i) => <button key={name} {...controls(i)}>{name}</button>)}</div>
             {job && <a className="tour-role" href={job.url} target="_blank" rel="noreferrer">{job.role} <small>{job.period} <ArrowUpRight size={16}/></small></a>}
           </>}
-          {room === 2 && <><h1>The <span>lab</span></h1><p>After hours, I’m usually tinkering with CAD, 3D printing and a workbench full of parts.</p></>}
-          {room === 3 && <><h1>Home <span>lab</span></h1><p>I run my own servers with Proxmox and Unraid, and package apps with Docker.</p></>}
-          {room === 4 ? <>
+          {view === 2 && <><h1>The <span>lab</span></h1><p>My 3D printers and robots share this space with the servers down the aisle.</p></>}
+          {view === 3 && <><h1>Server <span>aisle</span></h1><p>I run my own servers with Proxmox and Unraid, and package apps with Docker.</p></>}
+          {view === 4 ? <>
             <h1>Say <span>hi!</span></h1>
             <p>Have a project in mind? I’d love to hear from you.</p>
             <a className="tour-action" aria-label="Email Noah" href={'mailto:' + contact.email}>{contact.email} <ArrowUpRight/></a>
-          </> : <button className="tour-action" onClick={() => go(room + 1)}>{next[room]} <ArrowRight/></button>}
-          {room === 0 && <svg className="scribble" aria-hidden viewBox="0 0 130 70"><path d="M4 22C30 57 79 59 80 30C81 9 54 23 67 43Q89 73 124 15M100 21L126 10L127 37"/></svg>}
-          {(room === 1 || room === 3) && <button className="projects" onClick={() => setPanel('Projects')}>Projects <ArrowUpRight size={17}/></button>}
+          </> : <button className="tour-action" onClick={() => go(view + 1)}>{next[view]} <ArrowRight/></button>}
+          {view === 0 && <svg className="scribble" aria-hidden viewBox="0 0 130 70"><path d="M4 22C30 57 79 59 80 30C81 9 54 23 67 43Q89 73 124 15M100 21L126 10L127 37"/></svg>}
+          {(view === 1 || view === 3) && <button className="projects" onClick={() => setPanel('Projects')}>Projects <ArrowUpRight size={17}/></button>}
+          {view === 3 && <div><button className="workshop-link" onClick={() => go(2)}>Back to workshop</button></div>}
         </div>
         <div className="tour-art" data-ready={ready} ref={stage}>
           {!ready && <Illustration/>}
@@ -166,6 +170,10 @@ export default function StudioTour({ jobs, projects, contact }: { jobs: Job[]; p
                 <span>{name}</span>
               </button>)}
           </div>
+          {ready && (room === 1 || room === 2) && <button className="tour-back" aria-label={room === 1 ? 'Walk back to the office' : 'Ride the lift upstairs'} onClick={() => go(room-1)}/>}
+          {ready && room < 4 && <button className="tour-link" aria-label={['Walk through the office door', 'Ride the lift', 'Explore server aisle', 'Launch to the mailbox'][room]} onClick={() => go(room+1)}>
+            {room === 2 && <ArrowRight/>}
+          </button>}
           {ready && <button className="tour-wave" aria-label="Wave at Noah" disabled={paused} onClick={() => studio.current?.wave()}/>}
           <div role="status" aria-live={manual ? 'polite' : 'off'} className="tour-speech">{current?.note}</div>
         </div>

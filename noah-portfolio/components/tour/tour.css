@@ -18,8 +18,7 @@
   padding: clamp(18px, 4.4vh, 56px) 5.5vw;
 }
 .tour[data-room="1"] { --paper: #e6f6ef; }
-.tour[data-room="2"] { --paper: #e8e6ff; }
-.tour[data-room="3"] { --paper: #e1f1ff; }
+.tour[data-room="2"], .tour[data-room="3"] { --paper: #e8e6ff; }
 .tour[data-room="4"] { --paper: #fff0df; }
 .tour button, .tour a { display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 44px; cursor: pointer; }
 .tour-track :focus-visible { outline: 3px solid #28599c; outline-offset: 4px; border-radius: 12px; }
@@ -70,6 +69,10 @@
 .tour-art[data-ready=false] [aria-pressed=true] { text-decoration: underline; }
 .tour-art[data-ready=true] :is(a, button), .tour-art[data-ready=true] .tour-speech { position: absolute; z-index: 2; transform: translate(-50%, -50%); }
 .tour-art .tour-wave { z-index: 1; border-radius: 50%; }
+.tour-art .tour-link { width: 14%; min-width: 44px; height: 10%; border-radius: 10px; }
+.tour .tour-back, .tour[data-room="0"] .tour-link { min-width: 44px; border-radius: 10px; width: 10%; height: 25%; }
+:is(.tour-link,.tour-back):is(:hover,:focus-visible) { background: #fff3; }
+.tour-link svg { background: #ffbd26; border: 2px solid #fff8e9; border-radius: 50%; padding: 2px; }
 .tour-wave:disabled { cursor: default; }
 .tour-art[data-ready=true] .tour-pins > * { width: 44px; border-radius: 50%; z-index: 3; }
 .tour-art[data-ready=true] .tour-pins > *::before {
@@ -112,6 +115,7 @@ html:has(.tour-dialog[open]) { overflow: hidden; }
 }
 @keyframes tour-arrive { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion:no-preference) {
+  .tour[data-still=false] .tour-main { transition: grid-template-columns 360ms ease; }
   .tour[data-still=false] .tour-copy { animation: tour-arrive 250ms cubic-bezier(.23,1,.32,1); }
   .tour[data-still=false] { transition: background-color 250ms ease; }
   .tour-action, .tour-ask { transition: transform 160ms cubic-bezier(.23,1,.32,1); }
@@ -185,4 +189,9 @@ html:has(.tour-dialog[open]) { overflow: hidden; }
   .companies { margin: 0; }
   .tour .tour-role { margin-block: 0 .3em; font-size: 14px; }
   .tour-art[data-ready=true] .tour-speech { padding: .55em; font-size: 12px; }
+}
+.tour .workshop-link { margin-top: .5em; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-aspect-ratio: 11/10) and (min-width: 940px) {
+  .tour:is([data-room="1"],[data-room="2"]) .tour-main { grid-template-columns: 35% 65%; }
+  .tour:is([data-room="1"],[data-room="2"]) .tour-copy { padding-left: 6%; }
 }

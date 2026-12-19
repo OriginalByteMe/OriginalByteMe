@@ -5,15 +5,15 @@ const ink = '#233249', blue = '#345477', steel = '#7596ae', cream = '#fff1d4', f
   wood = '#b56b3f', oak = '#f7b56e', teal = '#17abac', mint = '#89e4cf', yellow = '#ffb32a', red = '#fb5b3d';
 const half = Math.PI / 2;
 
-function drum(parent: T.Object3D, color: string, x: number, y: number, z: number, r: number, h: number, base = r) {
+export function drum(parent: T.Object3D, color: string, x: number, y: number, z: number, r: number, h: number, base = r) {
   return mesh(parent, new T.CylinderGeometry(r, base, h, 32), color, x, y, z);
 }
 
-function ring(parent: T.Object3D, color: string, x: number, y: number, z: number, radius: number, width: number) {
+export function ring(parent: T.Object3D, color: string, x: number, y: number, z: number, radius: number, width: number) {
   return mesh(parent, new T.TorusGeometry(radius, width, 8, 40), color, x, y, z);
 }
 
-function glow(part: ReturnType<typeof mesh>, strength = .65) {
+export function glow(part: ReturnType<typeof mesh>, strength = .65) {
   part.material.emissive.copy(part.material.color);
   part.material.emissiveIntensity = strength;
   return part;
@@ -26,20 +26,6 @@ export function shadow(parent: T.Group, x: number, y: number, z: number, w: numb
     fragmentShader: 'varying vec2 v; void main(){gl_FragColor=vec4(.18,.10,.12,.42*pow(max(0.,1.-4.*dot(v-.5,v-.5)),3.));}',
   });
   return at(parent, new T.Mesh(new T.PlaneGeometry(w, d), shade), x, y, z).rotateX(-half);
-}
-
-function room(root: T.Group, wall: string, side: string, metal = false) {
-  block(root, metal ? ink : wood, 0, -34, 0, 782, 57, 562, 19);
-  block(root, metal ? steel : oak, 0, -14, 0, 784, 23, 564, 10);
-  for (let i = -5; i <= 5; i++) {
-    block(root, (metal ? ['#495e7d','#445977'] : ['#f2b97e','#fac78e'])[Math.abs(i % 2)], 0,-5,i*50,770,10,49,2);
-  }
-  block(root, wall, 0,224,-264,774,462,26,9);
-  block(root, side, -375,224,0,26,462,554,9);
-  for (const y of [13,449]) {
-    block(root, metal ? blue : cream, 0,y,-248,754,18,14,3);
-    block(root, metal ? blue : cream, -358,y,0,14,18,532,3);
-  }
 }
 
 function plant(root: T.Group, x: number, y: number, z: number, scale = 1, color = cream) {
@@ -57,10 +43,10 @@ function plant(root: T.Group, x: number, y: number, z: number, scale = 1, color 
   }
 }
 
-function printer(root: T.Group, glove: boolean) {
-  const p = group(root, glove ? -258 : 246, glove ? 10 : 116, glove ? -113 : -174);
-  p.rotation.y = glove ? .28 : .16;
-  if (glove) p.scale.setScalar(1.23);
+export function printer(root: T.Group, glove: boolean) {
+  const p = group(root, glove ? -429 : 246, glove ? 31 : 116, glove ? -137 : -174);
+  p.rotation.y = glove ? .4 : .16;
+  if (glove) p.scale.setScalar(1.76);
   block(p, ink, 0,15,0,163,31,135,7);
   block(p, steel, 0,34,0,144,8,116);
   block(p, blue, -19,15,67,80,16,4);
@@ -72,7 +58,7 @@ function printer(root: T.Group, glove: boolean) {
   }
   block(p,ink,0,184,-16,158,14,24);
   const spool = group(p,-30,219,-16);
-  drum(spool,glove ? teal : red,0,0,0,26,32).rotation.z = half;
+  drum(spool,glove ? yellow : red,0,0,0,26,32).rotation.z = half;
   for (const x of [-16,16]) drum(spool,ink,x,0,0,31,4).rotation.z = half;
   const rail = group(p,0,152,0);
   block(rail,blue,0,0,-16,156,12,21);
@@ -82,24 +68,41 @@ function printer(root: T.Group, glove: boolean) {
   drum(nozzle,yellow,0,-22,0,7,10,2);
   const print = group(p,0,39,0);
   if (glove) {
-    print.rotation.y = -.39;
-    block(print,teal,0,15,0,56,30,37,6);
-    block(print,cream,0,50,0,59,48,40,9);
-    for (let i = 0; i < 4; i++) {
-      const x = i*15-22;
-      block(print, yellow, x,82,0,13,32,23,6);
-      block(print, ink, x,76,11,13,6,6,2);
+    const brass = '#bc6d19', gold = '#ffba37';
+    print.rotation.y = -.18;
+    drum(print,brass,0,16,0,21,32,34).scale.z=.74;
+    for (const y of [2,23,31]) drum(print,gold,0,y,0,y<5 ? 35 : 25,5).scale.z=.78;
+    block(print,brass,0,49,0,56,44,35,10);
+    block(print,gold,0,50,14,52,40,12,7);
+    const gem = (x:number,y:number,z:number,r:number,color:string) => {
+      ring(print,'#7e4221',x,y,z,r+1,2);
+      glow(ball(print,color,x,y,z,r,r*1.12,r*.7),.48);
+    };
+    for (let i=0;i<4;i++) {
+      const x = i*14-21;
+      const finger=group(print,x,68,1);
+      finger.rotation.z = -.005*x;
+      const len = [8,10,11,10][i];
+      for(let j=0;j<3;j++) drum(finger,j===1 ? brass : gold,0,len*(j+.5),0,6, len,6.5);
+      ball(finger,gold,0,len*3,0,6);
+      gem(x,62,20,4.6,['#ff9e00','#f63830','#1385ff','#9350f2'][i]);
     }
-    block(print,cream,-34,58,7,17,32,23,6).rotation.z = .48;
-    glow(drum(print,teal,0,51,21,13,4)).rotation.x = half;
+    block(print,gold,35,52,0,15,45,20,7).rotation.z=-.51;
+    gem(34,50,10,5,'#26d268');
+    gem(0,42,21,9,'#ffff33');
   } else {
     drum(print, teal,0,14,0,34,28,26);
     drum(print, teal,0,36,0,16,18,34);
     drum(print, teal,0,55,0,23,20,16);
   }
+  const layer = new T.Plane(new T.Vector3(0,-1,0));
+  print.traverse(part=>{
+    if (part instanceof T.Mesh) part.material.clippingPlanes = [layer];
+  });
   return (t: number) => {
-    const height = (glove ? 100 : 65) * (.36 + .64 * ((t / 10 + .53) % 1));
-    print.scale.y = height / (glove ? 100 : 65);
+    const height = glove ? 72+35*((t/17+.89)%1) : 65*(.36 + .64*((t/10 + .53)%1));
+    print.updateWorldMatrix(true,false);
+    layer.constant = print.matrixWorld.elements[13] + height*p.scale.y;
     rail.position.y = height + 66;
     nozzle.position.x = Math.sin(t * 4) * 20;
     spool.rotation.x = t;
@@ -131,7 +134,7 @@ function city(root: T.Group, x: number, y: number, z: number, angle: number) {
   block(win, cream, 0,-116,14,378,15,44,4);
 }
 
-function screen(root: T.Group, x: number, y: number, z: number, chart = false) {
+function screen(root: T.Group, x: number, y: number, z: number) {
   const monitor = group(root,x,y,z);
   block(monitor,ink,0,0,0,188,119,14,8);
   const display = mesh(monitor,new T.PlaneGeometry(174,105),foam,0,0,8);
@@ -144,22 +147,27 @@ function screen(root: T.Group, x: number, y: number, z: number, chart = false) {
     }
     for (let i=0;i<10;i++) {
       ctx.fillStyle = [mint,'#82c5ff',yellow,'#f8978c'][i%4];
-      if (chart) {
-        const h = 50+15*i+Math.sin(i*3.5)*38;
-        ctx.fillRect(14+i*23,230-h,16,h);
-      } else {
-        const left = 13 + i%4 * 16;
-        ctx.fillRect(left,42+20*i,24,8);
-        ctx.fillStyle = '#92abd1';
-        ctx.fillRect(left+32,42+20*i,65+57*Math.cos(i*3.68)**2,8);
-      }
+      const left = 13 + i%4 * 16;
+      ctx.fillRect(left,42+20*i,24,8);
+      ctx.fillStyle = '#92abd1';
+      ctx.fillRect(left+32,42+20*i,65+57*Math.cos(i*3.68)**2,8);
     }
   }, 1);
   return monitor;
 }
 
-function office(root: T.Group) {
-  room(root,'#8ed6c9','#ffdda4');
+export function office(root: T.Group) {
+  block(root, wood, 85, -34, 0, 952, 57, 562, 19);
+  block(root, oak, 85, -14, 0, 954, 23, 564, 10);
+  for (let i = -5; i <= 5; i++) {
+    block(root, ['#f2b97e','#fac78e'][Math.abs(i % 2)], 85,-5,i*50,940,10,49,2);
+  }
+  block(root, '#8ed6c9', 85,224,-264,944,462,26,9);
+  block(root, '#ffdda4', -375,224,0,26,462,554,9);
+  for (const y of [13,449]) {
+    block(root, cream, 85,y,-248,924,18,14,3);
+    block(root, cream, -358,y,0,14,18,532,3);
+  }
   city(root,-362,280,-3,half);
   const carpet = group(root,0,3,45);
   carpet.scale.z = .7;
@@ -167,7 +175,7 @@ function office(root: T.Group) {
   drum(carpet,mint,0,3,0,265,2);
   drum(carpet,'#36abae',0,4,0,260,2);
   plant(root,-294,0,181,1.18,red);
-  plant(root,313,0,163,1.12,cream);
+  plant(root,392,0,213,1.18,cream);
   block(root,wood,245,55,-177,219,110,138,8);
   block(root,oak,245,111,-177,226,12,146,4);
   for (const y of [32,80]) {
@@ -237,12 +245,6 @@ function office(root: T.Group) {
   return print;
 }
 
-function panel(parent: T.Group, x: number, y: number, z: number, w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
-  const map = paint(draw, 2);
-  map.anisotropy = 8;
-  return at(parent, new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map})), x,y,z);
-}
-
 function tree(root: T.Group, x: number, z: number, scale: number) {
   const plant = group(root,x,0,z);
   plant.scale.setScalar(scale);
@@ -253,204 +255,10 @@ function tree(root: T.Group, x: number, z: number, scale: number) {
   ball(plant,'#79c342',20,98,7,30,31,28);
 }
 
-function work(root: T.Group) {
-  room(root, '#77b5bf','#a1d9cd');
-  city(root,-360,295,-8,half);
-  plant(root,-315,0,180,.94);
-  block(root,wood,0,317,-241,598,228,14,9);
-  panel(root,0,317,-232,578,210,ctx => {
-    ctx.fillStyle='#285778';
-    ctx.fillRect(0,0,256,256);
-    ctx.lineWidth=.5;
-    ctx.strokeStyle='#467895';
-    for (let i=0;i<256;i+=8) {
-      ctx.strokeRect(i,0,0,256);
-      ctx.strokeRect(0,i,256,0);
-    }
-    ctx.strokeStyle='#b2e6e8';
-    ctx.lineWidth=1;
-    ctx.stroke(new Path2D('M6 193H250M13 207H243M24 193V81H60V193M16 81H73V56H32V81M31 48V29M11 81L68 25M88 193V42H147V193M93 42V23H125V42M117 42V193M155 117L199 32L242 117M165 100V193H233V100M171 193V121H222V193M204 120V193'));
-    for(let i=0;i<4;i++) {
-      ctx.strokeRect(27,90+25*i,30,16);
-      ctx.strokeRect(93,55+32*i,48,21);
-    }
-  });
-  for(const x of [-305,305]) block(root,wood,x,55,-71,42,110,270,5);
-  block(root,wood,0,101,-71,710,27,302,8);
-  block(root,cream,0,118,-71,718,14,310,6);
-  block(root,blue,0,127,39,684,6,59);
-  for(let i=-10;i<=10;i++) block(root,cream,i*32,131,39,15,2,3,0);
-  const car = group(root,0,130,55);
-  block(car,yellow,0,9,0,43,14,22,5);
-  block(car,teal,0,18,0,26,12,20,5);
-  for(const s of [-1,1]) drum(car,ink,s*12,6,10,6,4).rotation.x = half;
-  const sites = [-230,0,230].map((x,i) => {
-    const site = group(root,x,126,-103);
-    block(site,'#90cc7d',0,4,0,213,12,203,6);
-    block(site,foam,0,14,0,183,8,171);
-    for(const s of [-1,1]) tree(site,s*88,66,.51);
-    panel(root,x,100,81,154,32,ctx=>{
-      ctx.fillStyle = ink;
-      ctx.fillRect(0,0,256,256);
-      ctx.fillStyle = foam;
-      ctx.font = 'bold 26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.scale(1,4.7);
-      ctx.fillText(['Supa','MerchantSpring','Bowiq'][i],128,36);
-    });
-    return group(site,0,18,0);
-  });
-  const [supa,store,showroom] = sites;
-  const strip = glow(block(root,yellow,0,118,84,162,6,6));
-  block(supa,cream,0,83,-4,148,166,130,8);
-  for(let i=0;i<3;i++) {
-    block(supa,blue,0,26+i*44,62,119,27,5);
-    for (const x of [-39,0,39]) block(supa,mint,x,26+i*44,65,30,21,3,1);
-    block(supa,teal,0,44*i+46,0,162,7,143);
-  }
-  block(supa,ink,0,207,8,158,117,18,7);
-  panel(supa,0,207,18,146,105,ctx=>{
-    ctx.fillStyle='#c9eeff';
-    ctx.fillRect(0,0,256,256);
-    ctx.fillStyle='#80ca77';
-    ctx.fillRect(0,151,256,110);
-    ctx.fillStyle=red;
-    ctx.beginPath();
-    ctx.arc(122,153,49,0,7);
-    ctx.fill();
-    ctx.fillStyle='#32763a';
-    ctx.beginPath();
-    ctx.ellipse(143,90,27,13,-.6,0,7);
-    ctx.fill();
-    ctx.lineWidth=6;
-    ctx.strokeStyle=ink;
-    ctx.strokeRect(57,59,126,159);
-    ctx.fillStyle=ink;
-    ctx.fillRect(55,12,109,47);
-    ctx.fillStyle=foam;
-    ctx.font='bold 33px sans-serif';
-    ctx.fillText('apple',65,44);
-  });
-  const scan = glow(block(supa,yellow,0,178,22,131,4,4));
-  block(store,'#ffbc57',0,55,0,157,110,137,6);
-  block(store,blue,0,45,70,137,88,6);
-  for(const x of [-46,0,46]) block(store,mint,x,44,74,39,72,5);
-  for(let i=-4;i<5;i++) {
-    const color = i%2 ? cream : red;
-    block(store,color,i*19,97,73,19,13,39).rotation.x=.48;
-    ball(store,color,i*19,87,89,10,11,5);
-  }
-  block(store,ink,0,162,-40,151,112,16,9);
-  const bars = [mint,teal,yellow,red,mint].map((color,i) => {
-    const column = group(store,-55+i*26,117,-28);
-    return block(column,color,0,1,0,17,2,6,1);
-  });
-  block(store,cream,0,147,29,62,58,30,5);
-  ring(store,cream,0,175,29,16,5);
-  for(const s of [-1,1]) ring(store,red,s*10,143,46,4,2);
-  block(store,red,0,153,46,33,15,4);
-  block(store,red,-17,161,46,5,11,4);
-  block(showroom,'#985939',0,77,-68,169,154,15);
-  block(showroom,ink,0,157,0,190,15,164);
-  const lamps = [-1,0,1].map(i => {
-    const x = i*53, y = i ? 104 : 82;
-    block(showroom,ink,x,(y+149)/2,0,3,149-y,3);
-    drum(showroom,i ? cream : yellow,x,y,0,10,25,24);
-    const lamp = glow(ball(showroom,'#ffcd67',x,y-15,0,14));
-    const light = drum(showroom,'#ffe895',x,(y-14)/2,0,16,y-14,37);
-    light.material.transparent = true;
-    light.material.depthWrite = false;
-    return {lamp,light};
-  });
-  for(const s of [-1,1]) {
-    block(showroom,wood,s*78,75,63,8,151,9);
-    block(showroom,foam,s*44,18,-27,56,37,39,8);
-  }
-  return (t:number, topic:number) => {
-    strip.position.x = (topic-1)*230;
-    car.position.x = 302*Math.sin(t*.56);
-    scan.position.y = 207+43*Math.sin(t*2.4);
-    bars.forEach((bar,i) => {
-      bar.position.y = bar.scale.y = 10 + 6*i + 8*Math.sin(t*2+i);
-    });
-    lamps.forEach(({lamp,light},i) => {
-      const level = (1+Math.sin(t*1.45+i*2))*.5;
-      lamp.material.emissiveIntensity = level*2;
-      light.material.opacity = (.15+.31*level)*(topic===2 ? 1.25 : .8);
-      light.material.color.setHSL(.11+.39*level,.9,.72);
-    });
-  };
-}
-
-function robot(root: T.Group, armor: string, scale: number) {
-  const bot = group(root);
-  bot.scale.setScalar(scale);
-  block(bot,ink,0,86,0,51,70,42,10);
-  block(bot,armor,0,122,0,89,58,55,13);
-  block(bot,ink,0,128,30,62,29,9,6);
-  for (let i=0; i<3; i++) glow(block(bot,mint,i*16-16,128,35,8,16,4));
-  block(bot,ink,0,159,0,28,29,25);
-  block(bot,armor,0,185,0,76,57,61,17);
-  block(bot,ink,0,184,23,68,33,22,11);
-  const arms = [-1,1].map(s => {
-    glow(ball(bot,mint,s*15,184,34,6,9,4));
-    drum(bot,blue,41*s,182,0,14,11).rotation.z=half;
-    block(bot,blue,21*s,51,0,27,56,26,7);
-    block(bot,armor,24*s,28,0,35,48,36,7);
-    block(bot,ink,24*s,10,6,37,18,56,7);
-    const arm = group(bot,s*53,130,0);
-    ball(arm,armor,0,0,0,22);
-    drum(arm,ink,0,-26,0,12,45);
-    block(arm,armor,0,-57,0,34,46,40,9);
-    ball(arm,ink,0,-84,0,16);
-    arm.rotation.z = s*.19;
-    return arm;
-  });
-  return {bot,arms};
-}
-
-function sparring(root: T.Group) {
-  const mat = group(root,257,5,20);
-  drum(mat,blue,0,6,0,117,12);
-  ring(mat,foam,0,13,0,101,2).rotation.x = half;
-  const {bot,arms} = robot(mat,'#ff8354',.72);
-  bot.position.set(51,12,-12);
-  bot.rotation.y = -1.02;
-  for (const arm of arms) {
-    ball(arm,blue,0,-89,0,27,17,30);
-    ball(arm,yellow,0,-99,0,19,10,22);
-  }
-  const kid = group(mat,-54,12,20);
-  kid.rotation.y = 1.21;
-  const skin = '#b16340';
-  ball(kid,teal,0,56,0,22,30,18);
-  ball(kid,skin,0,96,1,25,26,25);
-  ball(kid,ink,0,107,-4,28,22,27);
-  const fists = [-1,1].map(s=>{
-    ball(kid,ink,s*11,95,23,3,5,3);
-    block(kid,blue,s*11,24,0,14,44,15,7);
-    block(kid,foam,s*11,6,6,18,12,30,5);
-    const arm = group(kid,s*18,65,0);
-    ball(arm,skin,0,2,15,8,9,20);
-    ball(arm,red,0,5,37,15);
-    return arm;
-  });
-  return (t:number) => {
-    kid.position.y = 13+Math.abs(Math.sin(t*5))*4;
-    bot.rotation.z = Math.sin(t*5)*.08;
-    fists.forEach((arm,i)=>{
-      const punch = Math.max(0,Math.cos(t*5+i*Math.PI))**3;
-      arm.rotation.x = -.78+punch*.59;
-      arm.scale.z = 1+punch*.45;
-      arms[i].rotation.x = -1.57-.22*punch;
-    });
-  };
-}
-
 export function spanner(scene: T.Scene) {
   const tool = group(scene);
-  block(tool,steel,0,24,0,11,62,8);
-  ring(tool,foam,0,63,0,12,5);
+  block(tool,steel,0,34,0,12,86,9);
+  ring(tool,foam,0,83,0,14,5);
   const sparks = Array.from({length:7},(_,i)=>ball(tool,i%2 ? yellow : foam,0,0,0,4));
   return (hand: T.Vector3 | null, t: number) => {
     tool.visible = !!hand;
@@ -459,116 +267,13 @@ export function spanner(scene: T.Scene) {
     tool.rotation.z = -.51 + Math.sin(t*7)*.32;
     sparks.forEach((spark,i)=>{
       const age = (t*1.8+i/7)%1;
-      spark.position.set(Math.sin(i*5)*age*49,63+53*age-86*age**2,age*21);
+      spark.position.set(Math.sin(i*5)*age*49,83+53*age-86*age**2,age*21);
       spark.scale.setScalar(4*(1-age));
     });
   };
 }
 
-function workshop(root: T.Group) {
-  room(root, '#2e4461','#374f72',true);
-  for (const x of [-327,-185,141,326]) {
-    block(root,ink,x,225,-232,22,451,37,5);
-    glow(block(root,mint,x,278,-211,7,244,4));
-    block(root,yellow,x,108,-211,22,52,5);
-  }
-  for (const z of [-170,-9,159]) {
-    block(root,ink,-345,209,z,35,418,36);
-    glow(block(root,'#72eee6',-325,245,z,7,282,8));
-  }
-  for (let i=0;i<17;i++) block(root,yellow,i*41-331,2,216,21,2,32,1).rotation.y=.38;
-  const print = printer(root,true);
-  const globe = group(root,-204,335,-130);
-  const globeCore = glow(mesh(globe,new T.IcosahedronGeometry(58,2),teal,0,0,0));
-  globeCore.material.wireframe = true;
-  ball(globe,blue,0,0,0,55);
-  for (let i=0;i<3;i++) glow(ring(globe,mint,0,0,0,67+i*7,2)).rotation.set(i*.94,.76,i);
-  const drones = [-1,1].map(s=>{
-    const drone = group(root,s*217,382,101);
-    block(drone,foam,0,0,0,49,25,54,10);
-    block(drone,ink,0,-2,26,39,15,12,5);
-    glow(ball(drone,teal,0,-2,33,6));
-    const propellers = [-1,1].flatMap(dx=>[-1,1].map(dz=>{
-      block(drone,blue,dx*23,0,dz*21,62,7,9).rotation.y=-dx*dz*.74;
-      drum(drone,yellow,dx*44,6,dz*40,8,19);
-      return block(drone,ink,dx*44,17,dz*40,65,4,9);
-    }));
-    return {drone,propellers};
-  });
-  block(root,ink,0,411,-126,164,24,202,5);
-  block(root,yellow,0,403,-25,164,16,15);
-  const hoist = group(root,0,406,-48);
-  for(let i=0; i<7; i++) ring(hoist,steel,0,-i*14,0,10,4).rotation.y=i%2 ? half : .04;
-  const { bot, arms } = robot(hoist, yellow, 1.09);
-  bot.position.y = -333;
-  arms[0].rotation.x=-.8;
-  drum(root, ink,0,11,-89,105,21);
-  glow(ring(root,mint,0,23,-89,88,3)).rotation.x=half;
-  const suit = robot(root,cream,1.07);
-  suit.bot.position.set(254,106,-169);
-  suit.bot.rotation.y = -.16;
-  block(root,blue,252,55,-167,176,110,138,8);
-  for(const y of [49,95]) glow(block(root,mint,252,y,-95,159,6,7));
-  const train = sparring(root);
-  return (t: number) => {
-    print(t);
-    train(t);
-    globe.rotation.y = t*.46;
-    hoist.rotation.z = Math.sin(t*1.5)*.038;
-    drones.forEach(({drone,propellers},i)=>{
-      const a = .88+t*.83+i*Math.PI;
-      drone.position.set(Math.cos(a)*270,427+Math.sin(a*2+i)*28,56+Math.sin(a)*121);
-      drone.rotation.set(.12, Math.sin(a)*.76, .12*Math.sin(a));
-      propellers.forEach(propeller=>propeller.rotation.y=t*23);
-    });
-  };
-}
-
-function servers(root: T.Group) {
-  room(root, '#273b59','#233451',true);
-  block(root,blue,377,224,0,27,455,554,10);
-  for (const s of [-1,1]) {
-    glow(block(root,mint,s*154,2,0,7,4,519));
-    block(root,ink,s*118,203,-236,26,407,27);
-    glow(block(root,teal,s*118,203,-218,8,382,8));
-    for (const z of [-221,191]) block(root,ink,s*276,440,z,174,21,28);
-  }
-  const fans: T.Group[] = [];
-  const leds: ReturnType<typeof mesh>[] = [];
-  for (const s of [-1,1]) for(let i=0; i<3; i++) {
-    const rack = group(root,s*280,0,i*157-158);
-    rack.rotation.y = -s*(i===2 ? .36 : 1.36);
-    block(rack,ink,0,201,0,149,397,127,9);
-    block(rack,blue,0,202,64,136,369,6);
-    for (const x of [-65,65]) block(rack,steel,x,202,69,6,376,6);
-    for(let j=0;j<9;j++) {
-      const y=48+j*26;
-      block(rack,ink,0,y,70,119,21,9);
-      for(const x of [-42,-18,6]) block(rack,steel,x,y,76,16,6,4,0);
-      leds.push(glow(ball(rack,j%3 ? mint : yellow,41,y,76,4)));
-    }
-    for (const x of [-30,30]) {
-      const fan = group(rack,x,318,72);
-      drum(fan,ink,0,0,0,28,7).rotation.x=half;
-      glow(ring(fan,s<0 ? '#74bbff' : mint,0,0,5,25,2));
-      for(let j=0;j<3;j++) block(fan,steel,0,0,6,42,6,4).rotation.z=j*Math.PI/3;
-      fans.push(fan);
-    }
-    glow(block(rack, i%2 ? yellow : teal,0,367,72,106,7,5));
-  }
-  block(root,ink,0,432,-201,719,27,31);
-  glow(block(root,foam,0,426,-185,288,6,6));
-  screen(root,0,299,-227,true);
-  for(let i=0;i<8;i++) block(root,steel,0,45+i*21,-233,167,9,10);
-  return (t: number) => {
-    leds.forEach((led,i)=>led.material.emissiveIntensity = Math.sin(t*7+i*17)>.1 ? 1.1 : .04);
-    fans.forEach(fan=>fan.rotation.z = t*2);
-  };
-}
-
-export const outlet = new T.Vector3(-197,132,58);
-
-function mailbox(root: T.Group) {
+export function mailbox(root: T.Group) {
   block(root,wood,0,-41,0,746,62,517,28);
   block(root,'#8dca55',0,-11,0,764,34,542,17);
   for(let i=0;i<5;i++) block(root,cream,125-i*27,8,226-i*67,128,7,54,11).rotation.y=-.39;
@@ -586,7 +291,7 @@ function mailbox(root: T.Group) {
       ball(flower,yellow,0,h,5,7);
     }
   }
-  const pipe = group(root,outlet.x,6,outlet.z);
+  const pipe = group(root,-197,6,58);
   shadow(pipe,0,1,0,303,320);
   for(const y of [12,113]) drum(pipe,teal,0,y,0,99,24);
   drum(pipe,ink,0,125,0,82,3);
@@ -618,5 +323,3 @@ function mailbox(root: T.Group) {
     flag.rotation.x = half*(1-T.MathUtils.smoothstep(flight,.8,1));
   };
 }
-
-export const builders = [office,work,workshop,servers,mailbox];

@@ -7,7 +7,8 @@ test("Noah tours the models, explains the lab and takes the tube to the mailbox"
   await expect(tour.locator("canvas")).toBeVisible();
   await expect(page.getByTestId("backdrop")).toHaveCount(0);
   await button("Wave at Noah").click();
-  await button("Explore my work").click();
+  await button("Walk through the office door").click();
+  await expect(tour.locator(".tour-art")).toHaveAttribute("data-travel", "door");
   await expect(button("Supa")).toBeInViewport();
   await button("Bowiq").hover();
   await expect(tour.getByRole("status")).toContainText("light fixtures");
@@ -16,11 +17,13 @@ test("Noah tours the models, explains the lab and takes the tube to the mailbox"
   await button("Projects").click();
   await expect(page.getByRole("link", { name: "Moodify" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await button("About").click();
+  await button("Ride the lift").click();
+  await expect(tour.locator(".tour-art")).toHaveAttribute("data-travel", "lift");
   await button("Pause animation").click();
   await button("Repair bay").click();
   await expect(tour.getByRole("status")).toContainText("robot");
-  await button("Visit my home lab").click();
+  await button("Explore server aisle").click();
+  await expect(button("Back to workshop")).toBeVisible();
   await button("Proxmox").click();
   await expect(tour.getByRole("status")).toContainText("virtual machines");
   await button("Docker").click();
@@ -29,7 +32,8 @@ test("Noah tours the models, explains the lab and takes the tube to the mailbox"
   await expect(page.getByRole("link", { name: "AI Image Cutout Tool" })).toHaveAttribute("href", "https://github.com/OriginalByteMe/AI_Image_cutout_maker");
   await page.keyboard.press("Escape");
   await button("Play animation").click();
-  await button("Contact").click();
+  await button("Launch to the mailbox").click();
+  await expect(tour.locator(".tour-art")).toHaveAttribute("data-travel", "tube");
   await expect(tour.getByRole("link", { name: "Email Noah" })).toHaveAttribute("href", "mailto:noahrijkaard@gmail.com");
   await expect(tour.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/noah-rijkaard/");
   await expect(tour.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/OriginalByteMe");
@@ -47,6 +51,6 @@ test("the mobile tour and its explanations still work without WebGL", async ({ p
   await page.getByRole("button", { name: "Supa", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("label");
   await page.getByRole("button", { name: "About" }).click();
-  await page.getByRole("button", { name: "Visit my home lab" }).click();
-  await expect(page.getByRole("heading", { name: "Home lab" })).toBeInViewport();
+  await page.getByRole("button", { name: "Enter server aisle" }).click();
+  await expect(page.getByRole("heading", { name: "Server aisle" })).toBeInViewport();
 });
