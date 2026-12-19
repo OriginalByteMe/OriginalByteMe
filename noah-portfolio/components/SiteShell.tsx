@@ -88,7 +88,6 @@ function ListeningEasterEgg() {
     host.dataset.listeningSection = String(sectionIndex + 1);
 
     const attachHost = () => {
-      if (story.querySelector('[data-story-hydrating]')) return;
       const section = story.querySelectorAll<HTMLElement>('section')[sectionIndex];
       if (section && host.parentElement !== section) {
         section.appendChild(host);
@@ -131,16 +130,14 @@ function ListeningEasterEgg() {
  * generation starts (streaming/answer) the whole hero yields to the compact
  * masthead so the streamed spec IS the site. The AskDock floats over both.
  */
-export default function SiteShell({ children }: { children?: React.ReactNode }) {
+export default function SiteShell() {
   const { mode } = useAskMe();
   const reducedMotion = Boolean(useReducedMotion());
   const takeover = mode !== 'home';
 
   return (
     <MotionConfig reducedMotion="user">
-      {!takeover && children}
       <div
-        id="profile"
         className="site-shell"
         data-reduced-motion={reducedMotion ? 'true' : 'false'}
         data-takeover={takeover}
