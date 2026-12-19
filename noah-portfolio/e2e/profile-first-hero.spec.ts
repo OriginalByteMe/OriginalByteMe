@@ -12,7 +12,7 @@ const VIEWPORTS = [
 
 async function gotoHero(page: Page, viewport: { width: number; height: number } = VIEWPORTS[0]) {
   await page.setViewportSize(viewport);
-  await page.goto("/");
+  await page.goto("/#profile");
   await expect(page.getByRole("heading", { level: 1, name: "Noah Rijkaard" })).toBeVisible();
   await expect(page.getByTestId("listening-easter-egg")).toBeVisible();
 }
@@ -101,6 +101,9 @@ test("the redesigned hero stays collision-free at every reference viewport", asy
 });
 
 test("site and hero actions are labelled, touch-sized, focus-visible, and follow semantic keyboard order", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem("listeningEasterEggSlot", "chapter-5-right");
+  });
   await gotoHero(page, { width: 1440, height: 900 });
 
   const story = page.getByRole("link", { name: "Read Noah's story" });
@@ -146,7 +149,7 @@ test("site and hero actions are labelled, touch-sized, focus-visible, and follow
     await expect(page.locator(`#${tooltipId}`)).toBeVisible();
   }
 
-  const semanticOrder = await page.locator("button, a[href]").evaluateAll((elements) =>
+  const semanticOrder = await page.locator("#profile").locator("button, a[href]").evaluateAll((elements) =>
     elements
       .map((element) => element.getAttribute("aria-label"))
       .filter((label): label is string => Boolean(label)),

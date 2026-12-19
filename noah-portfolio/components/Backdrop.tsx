@@ -142,18 +142,25 @@ export function Backdrop() {
   const preset = resolveBackdropPreset(presetName);
   const palette = preset.palette[theme];
 
-  const [mounted, setMounted] = useState(false);
+  const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [webglOk, setWebglOk] = useState(false);
   const [maxPixelCount, setMaxPixelCount] = useState(MAX_PIXELS_FINE);
 
   useEffect(() => {
-    setMounted(true);
     setWebglOk(supportsWebGL2());
     if (typeof window !== 'undefined' && window.matchMedia) {
       const coarse = window.matchMedia('(pointer: coarse)').matches;
       setMaxPixelCount(coarse ? MAX_PIXELS_COARSE : MAX_PIXELS_FINE);
     }
+    const profile = document.getElementById('profile');
+    if (!profile || !window.IntersectionObserver) {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(profile);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -165,7 +172,7 @@ export function Backdrop() {
     return () => query.removeEventListener?.('change', onChange);
   }, []);
 
-  const shaderActive = mounted && !reduced && webglOk;
+  const shaderActive = inView && !reduced && webglOk;
 
   return (
     <div

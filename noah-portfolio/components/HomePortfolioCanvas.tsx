@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { Spec } from "@json-render/core";
 import { Renderer } from "@json-render/react";
 
@@ -11,5 +12,12 @@ interface HomePortfolioCanvasProps {
 
 /** The only client chunk that owns json-render and the home component registry. */
 export default function HomePortfolioCanvas({ spec }: HomePortfolioCanvasProps) {
-  return <Renderer spec={spec} registry={registry} />;
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return (
+    <>
+      {!ready && <span hidden data-story-hydrating />}
+      <Renderer spec={spec} registry={registry} />
+    </>
+  );
 }
