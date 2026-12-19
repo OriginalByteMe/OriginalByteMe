@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { faceGeometry, hairGeometry } from "@/components/island/model";
+import { faceGeometry, hairGeometry } from "@/components/tour/model";
 
 it("projects the goatee and fringe past the forehead while the jaw opens", () => {
   const face = faceGeometry();

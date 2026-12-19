@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+
+test("Noah tours the models, explains the lab and takes the tube to the mailbox", async ({ page }) => {
+  await page.goto("/");
+  const tour = page.getByRole("region", { name: "Portfolio tour" });
+  const button = (name: string) => tour.getByRole("button", { name, exact: true });
+  await expect(tour.locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("backdrop")).toHaveCount(0);
+  await button("Wave at Noah").click();
+  await button("Explore my work").click();
+  await expect(button("Supa")).toBeInViewport();
+  await button("Bowiq").hover();
+  await expect(tour.getByRole("status")).toContainText("light fixtures");
+  await button("MerchantSpring").click();
+  await expect(tour.getByRole("status")).toContainText("marketplace");
+  await button("Projects").click();
+  await expect(page.getByRole("link", { name: "Moodify" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button("About").click();
+  await button("Pause animation").click();
+  await button("Repair bay").click();
+  await expect(tour.getByRole("status")).toContainText("robot");
+  await button("Visit my home lab").click();
+  await button("Proxmox").click();
+  await expect(tour.getByRole("status")).toContainText("virtual machines");
+  await button("Docker").click();
+  await expect(tour.getByRole("status")).toContainText("Docker");
+  await button("Projects").click();
+  await expect(page.getByRole("link", { name: "AI Image Cutout Tool" })).toHaveAttribute("href", "https://github.com/OriginalByteMe/AI_Image_cutout_maker");
+  await page.keyboard.press("Escape");
+  await button("Play animation").click();
+  await button("Contact").click();
+  await expect(tour.getByRole("link", { name: "Email Noah" })).toHaveAttribute("href", "mailto:noahrijkaard@gmail.com");
+  await expect(tour.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/noah-rijkaard/");
+  await expect(tour.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/OriginalByteMe");
+  await button("Ask me anything").click();
+  await expect(page.getByRole("textbox", { name: "Ask a question about Noah" })).toBeFocused();
+});
+
+test("the mobile tour and its explanations still work without WebGL", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => { window.WebGL2RenderingContext = undefined!; });
+  await page.goto("/");
+  await expect(page.getByRole("img", { name: "Noah waving" })).toBeInViewport();
+  await page.getByRole("button", { name: "Explore my work" }).click();
+  await page.getByRole("button", { name: "Supa", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("label");
+  await page.getByRole("button", { name: "About" }).click();
+  await page.getByRole("button", { name: "Visit my home lab" }).click();
+  await expect(page.getByRole("heading", { name: "Home lab" })).toBeInViewport();
+});

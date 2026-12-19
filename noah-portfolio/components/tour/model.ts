@@ -22,10 +22,10 @@ export function ball(parent: T.Object3D, color: string, x: number, y: number, z:
 }
 
 export function block(parent: T.Object3D, color: string, x: number, y: number, z: number, w: number, h: number, d: number, radius = 3) {
-  return mesh(parent, new RoundedBoxGeometry(w, h, d, 3, radius), color, x, y, z);
+  return mesh(parent, radius ? new RoundedBoxGeometry(w, h, d, 2, radius) : new T.BoxGeometry(w, h, d), color, x, y, z);
 }
 
-function paint(draw: (ctx: CanvasRenderingContext2D) => void, scale = 4) {
+export function paint(draw: (ctx: CanvasRenderingContext2D) => void, scale = 4) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256 * scale;
   const ctx = canvas.getContext('2d')!;
@@ -349,6 +349,7 @@ export function flowingArm(arm: T.Group) {
       normal.setXYZ(i, point.x, point.y, point.z);
     }
     position.needsUpdate = normal.needsUpdate = true;
+    return point.fromBufferAttribute(position, 0).addScaledVector(axis.fromBufferAttribute(normal, 0), -shape.parameters.radius);
   };
 }
 
