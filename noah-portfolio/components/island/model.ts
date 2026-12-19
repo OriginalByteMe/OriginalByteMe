@@ -38,10 +38,23 @@ function paint(draw: (ctx: CanvasRenderingContext2D) => void) {
 
 function face(expression: string) {
   return paint(ctx => {
-    ctx.translate(128, 146);
-    ctx.scale(1.12, 1.06);
+    const tone = ctx.createRadialGradient(125, 144, 15, 126, 145, 93);
+    tone.addColorStop(0, '#e9904a');
+    tone.addColorStop(.62, '#e28842');
+    tone.addColorStop(1, '#b65e2c');
+    ctx.fillStyle = tone;
+    ctx.fillRect(0, 0, 256, 256);
+    const shade = ctx.createLinearGradient(0, 86, 0, 103);
+    shade.addColorStop(0, '#7a341554');
+    shade.addColorStop(1, '#7a341500');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, 256, 104);
+    ctx.fillStyle = '#312520';
+    ctx.fill(new Path2D('M96 222C92 209 93 190 102 196Q122 201 122 196Q122 193 125 193H131Q134 193 134 196Q134 201 154 196C163 190 164 209 160 222Q128 253 96 222Z'));
+    ctx.translate(128, 145);
+    ctx.scale(.84, .8);
     ctx.lineCap = ctx.lineJoin = 'round';
-    const ink = '#291817';
+    const ink = '#281f19';
     function path(d: string, fill: string, width = 0) {
       ctx.strokeStyle = ctx.fillStyle = fill;
       ctx.lineWidth = width;
@@ -51,33 +64,29 @@ function face(expression: string) {
     for (const side of [-1, 1]) {
       ctx.save();
       ctx.scale(side, -1);
-      path('M24 34 Q42 43 58 34', ink, 13);
+      path('M22 34 Q43 40 59 34', ink, 13.5);
       if (expression === 'happy') path('M23 -4 Q38 23 55 -4', ink, 8);
       else if (expression === 'wink' && side === 1) path('M53 10L26 1L50 -10', ink, 9);
       else if (expression === 'blink') path('M23 1Q40 -6 54 1', ink, 6);
       else {
-        path('M19 -1C20 24 55 23 59 -1C57 -22 20 -22 19 -1', '#fffaf1');
+        path('M19 -1C20 22 55 21 59 -1C57 -21 20 -21 19 -1', '#fffaf1');
         ctx.beginPath();
-        ctx.ellipse(36, 0, 13, 16, 0, 0, 7);
-        ctx.fillStyle = '#321c16';
+        ctx.ellipse(34, 0, 12, 14, 0, 0, 7);
+        ctx.fillStyle = '#20110b';
         ctx.fill();
         path('M19 1C22 22 54 23 59 1', '#201515', 5);
-        ctx.beginPath();
-        ctx.arc(36 - side * 4, 8, 2.8, 0, 7);
-        ctx.fillStyle = 'white';
-        ctx.fill();
       }
       ctx.restore();
     }
-    path('M-2 10Q-9 23 1 23', '#663015', 4);
-    path('M-30 31Q0 35 30 31C25 64-24 64-30 31', '#311518');
-    path('M-15 49Q-3 41 14 50Q0 58-15 49', '#da4039');
-    path('M-22 34Q0 38 22 34Q20 45 0 44Q-20 45-22 34', '#fff');
-    path('M-30 31L-5 32M5 32L30 31', ink, 7);
+    path('M0 11Q-7 24 2 24', '#301507', 3.8);
+    path('M-33 33Q0 37 33 33C28 63-28 63-33 33', '#311518');
+    path('M-20 48Q-3 41 20 48Q0 61-20 48', '#af161b');
+    path('M-23 35Q0 38 23 35Q20 45 0 44Q-20 45-23 35', '#fff');
+    path('M-31 33L-5 34M5 34L31 33', '#211813', 8);
   });
 }
 
-const coral = '#ff5838', skin = '#ee8d45', hair = '#35201a', gold = '#ffbb26';
+const coral = '#ff5838', skin = '#ee8d45', hair = '#3e271e', gold = '#ffbb26';
 
 function profile(points: [number, number][]) {
   return new T.LatheGeometry(points.map(([r, y]) => new T.Vector2(r, y)), 48, -Math.PI);
@@ -91,19 +100,68 @@ function leaf(ctx: CanvasRenderingContext2D) {
   }
 }
 
-function afro(head: T.Group) {
-  const shape = new T.SphereGeometry(1, 160, 100);
-  const points = shape.attributes.position;
-  for (let i = 0; i < points.count; i++) {
-    const x = points.getX(i), y = points.getY(i), z = points.getZ(i);
-    const angle = Math.atan2(x, y);
-    const curl = Math.sqrt(.51 + .5 * Math.cos(15 * angle + .4));
-    const edge = (curl - .5) * 7 * (1 - z * z) ** 3;
-    const fringe = 7 - 81 * x * x - 4 * Math.cos(15 * x);
-    const front = T.MathUtils.smoothstep(y * 100 - fringe, -11, 16) * Math.max(0, z);
-    points.setXYZ(i, x * (109 + edge), y * (99 + edge), z * 79 + 36 * front);
+export function faceGeometry() {
+  const shape = new T.PlaneGeometry(1, 1, 160, 140);
+  const { position, uv } = shape.attributes;
+  const jaw = new T.CatmullRomCurve3([
+    [0, 55, 0], [42, 72, 0], [54, 100, 0], [55, 120, 0], [55, 140, 0],
+    [54, 160, 0], [51, 175, 1], [44, 188, 5], [33, 196, 11], [19, 201, 16], [0, 202, 18],
+  ].map(p => new T.Vector3(...p)));
+  const chin = new T.CatmullRomCurve3([
+    [44,188,49], [40,194,49], [43,201,53], [45,210,51], [44,216,41], [27,211,30], [0,202,18],
+  ].map(p => new T.Vector3(...p)));
+  const ring = new T.Vector3(), tip = new T.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    const angle = (uv.getX(i) - .5) * Math.PI * 2;
+    const t = 1 - uv.getY(i);
+    jaw.getPoint(t, ring);
+    const beard = (1 - T.MathUtils.smoothstep(Math.abs(angle), .15, .76)) * (1 - .23 * Math.sin(7.5 * angle) ** 2);
+    const v = T.MathUtils.clamp((t - .7) / .3, 0, 1);
+    ring.z += ring.x;
+    if (v && beard) ring.lerp(chin.getPoint(v, tip), beard);
+    const x = (ring.x + 7 * beard * Math.sin(v * Math.PI) ** 2) * Math.sin(angle);
+    const front = Math.max(0, Math.cos(angle));
+    const nose = 12 * Math.exp(-((x / 8) ** 2 + Math.abs((ring.y - 159) / 6.9) ** 2.5)) * front;
+    const smile = 8 * Math.exp(-((x / 12) ** 2 + Math.abs((ring.y - 174) / 8) ** 2.65)) * front;
+    const z = ring.z + ring.x * (Math.cos(angle) - 1) + nose + smile;
+    position.setXYZ(i, x, 132 - ring.y, z);
+    uv.setXY(i, .5 + angle * 58 / 256, 1 - (t > .7 ? 188 + v * 55 : ring.y) / 256);
   }
-  return mesh(head, shape, hair, 0, 33, -53);
+  return shape;
+}
+
+export function hairGeometry() {
+  const slices = 192;
+  const shape = new T.PlaneGeometry(1, 1, slices, 96);
+  const { position, uv } = shape.attributes;
+  const rings = [
+    [[38,9],[38,9],[40,10],[40,10],[41,10],[42,10],[43,10],[42,11],[42,11],[40,12]],
+    [[70,29],[71,29],[73,29],[74,30],[75,31],[77,32],[78,34],[77,34],[74,34],[69,34]],
+    [[86,54],[88,55],[93,56],[94,58],[94,65],[98,68],[99,72],[98,70],[93,69],[86,69]],
+    [[88,73],[89,73],[93,83],[93,96],[94,100],[100,104],[103,110],[101,112],[95,113],[88,112]],
+    [[80,92],[81,88],[79,101],[69,101],[72,120],[66,130],[94,137],[92,151],[86,157],[79,152]],
+    [[68,90],[67,87],[67,97],[56,98],[60,126],[53,166],[57,151],[70,168],[62,188],[55,184]],
+    [[46,76],[46,75],[52,86],[49,85],[48,103],[40,132],[42,148],[41,188],[30,198],[28,199]],
+    [[28,79],[27,81],[25,88],[25,90],[23,100],[24,117],[25,140],[20,157],[9,163],[8,164]],
+  ].map(row => new T.SplineCurve(row.map(([r,y]) => new T.Vector2(r,y))));
+  const point = new T.Vector2();
+  const scallop = (p: number) => .38 - (Math.acos(Math.cos(14 * p + .36 * Math.sin(5 * p))) / Math.PI) ** 2;
+  for (let col = 0; col <= slices; col++) {
+    const angle = (uv.getX(col) - .5) * Math.PI * 2;
+    const meridian = Math.min(1, Math.abs(angle) / (.75 * Math.PI));
+    const curve = new T.SplineCurve([
+      new T.Vector2(-40, 10), new T.Vector2(0, 2),
+      ...rings.map(ring => ring.getPoint(meridian)), new T.Vector2(0, 90),
+    ]);
+    for (let i = col; i < position.count; i += slices + 1) {
+      curve.getPoint(1 - .9 * uv.getY(i), point);
+      const x = point.x * Math.sin(angle), z = point.x * Math.cos(angle), y = 99 - point.y;
+      const edge = 9 * (scallop(Math.atan2(x, y)) * Math.exp(-((z / 58) ** 2)) +
+        scallop(Math.atan2(z, y)) * Math.exp(-((x / 54) ** 2))) / (1 + Math.exp(-((point.x / 50) ** 2)));
+      position.setXYZ(i, x * (1.02 + edge / 100), 33 + y * (1 + edge / 100), -19 + z * (1 + edge / 95));
+    }
+  }
+  return shape;
 }
 
 export function flowingArm(arm: T.Group) {
@@ -142,30 +200,15 @@ export function flowingArm(arm: T.Group) {
 
 export function character(root: T.Group) {
   const body = group(root, 0, 94);
-  const head = group(body, 0, 158, 4);
-  const fro = afro(head);
+  const head = group(body, 0, 121, 20);
+  const skull = group(head, 0, 48, -13);
+  const fro = at(skull, new T.Mesh(hairGeometry(), new T.MeshBasicMaterial({ color: hair })));
   for (const side of [-1, 1]) {
-    ball(head, skin, side * 58, -18, 13, 11, 12, 9);
+    const ear = ball(skull, '#de8140', side * 55, -33, -15, 12, 11, 13);
+    ear.rotation.set(.6, 0, -side * .55);
   }
-  ball(head, skin, 0, 6, 0, 62, 66, 53);
-  const beard = new T.Shape();
-  beard.moveTo(-19, 5);
-  beard.bezierCurveTo(-5, -1, -7, 9, 0, 9);
-  beard.bezierCurveTo(7, 9, 5, -1, 19, 5);
-  beard.bezierCurveTo(18, -7, 10, -10, 0, -12);
-  beard.bezierCurveTo(-10, -10, -18, -7, -19, 5);
-  const tuft = new T.ExtrudeGeometry(beard, { depth: 7, bevelSize: 1.5, bevelThickness: 2 });
-  const chin = tuft.attributes.position;
-  for (let i = 0; i < chin.count; i++) {
-    chin.setZ(i, chin.getZ(i) + chin.getY(i) * .94 - chin.getX(i) ** 2 * .013);
-  }
-  at(head, new T.Mesh(tuft, new T.MeshBasicMaterial({ color: '#34211b' })), 0, -56, 19);
   const expressions = ['smile', 'wink', 'happy', 'blink'].map(face);
-  const features = mesh(head, new T.SphereGeometry(1, 64, 56, .32, Math.PI - .64, .36, Math.PI - .72), '#fff', 0, 6, 0);
-  features.scale.set(62.6, 66.6, 53.6);
-  features.material.transparent = true;
-  features.material.depthWrite = false;
-  features.material.map = expressions[0];
+  const features = at(skull, new T.Mesh(faceGeometry(), new T.MeshBasicMaterial({ map: expressions[0] })));
 
   ball(body, skin, 0, 91, 0, 18, 27, 18);
   const shirt = at(body, new T.Mesh(profile([[0,0],[40,0],[43,2],[43,7],[42,24],[40,43],
@@ -236,7 +279,7 @@ export function character(root: T.Group) {
     shoe.material.map = shoePrint;
     return { arm, bend: flowingArm(arm), leg, side };
   });
-  const rays = group(head, -92, 98, 20);
+  const rays = group(skull, -95, 88, 20);
   for (let i = 0; i < 3; i++) {
     const pivot = group(rays);
     pivot.rotation.z = .27 + i * .53;
